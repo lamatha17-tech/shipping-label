@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shipping Label Template</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- jQuery & Thailand.js for Address Autocomplete -->
+    <script type="text/javascript" src="https://code.jquery.com/jquery-3.2.1.min.js"></script>
+    <script type="text/javascript" src="https://earthchie.github.io/jquery.Thailand.js/jquery.Thailand.js/dependencies/JQL.min.js"></script>
+    <script type="text/javascript" src="https://earthchie.github.io/jquery.Thailand.js/jquery.Thailand.js/dependencies/typeahead.bundle.js"></script>
+    <link rel="stylesheet" href="https://earthchie.github.io/jquery.Thailand.js/jquery.Thailand.js/dist/jquery.Thailand.min.css">
+    <script type="text/javascript" src="https://earthchie.github.io/jquery.Thailand.js/jquery.Thailand.js/dist/jquery.Thailand.min.js"></script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="controls hide-on-print">
+        <button onclick="window.print()">พิมพ์ใบปะหน้า (Print)</button>
+        <div class="font-controls">
+            <span>ขนาดตัวอักษร: </span>
+            <button onclick="changeFontSize(-1)">A- (ลด)</button>
+            <button onclick="changeFontSize(1)">A+ (เพิ่ม)</button>
+        </div>
+        <p class="hint">คลิกที่ข้อความในใบปะหน้าเพื่อแก้ไขข้อมูลได้โดยตรง<br>สามารถพิมพ์ชื่อและที่อยู่ทั้งหมดลงในกล่องเดียวกันได้เลย (คัดลอกมาวางได้) และหากพิมพ์รหัสไปรษณีย์ ระบบจะช่วยเติมตำบล/อำเภอ/จังหวัดให้</p>
+    </div>
+
+    <div class="label-container" id="label-content">
+        <!-- Left Side: Sender -->
+        <div class="label-half left-half">
+            
+            <div class="info-box">
+                <div class="box-header">
+                    <div class="box-title">ผู้ส่ง</div>
+                    <div class="box-phone">
+                        <span>เบอร์โทร</span> 
+                        <span contenteditable="true" spellcheck="false" class="editable" id="sender-phone">0936061037</span>
+                    </div>
+                </div>
+                <div class="box-body">
+                    <div class="address-content">
+                        <div contenteditable="true" spellcheck="false" class="editable address-detail" id="sender-address">
+                            <b>_One19_ Official</b><br>
+                            162/33 ม.13 ซอย สารพัดช่าง 1 โคกเคียน เมือง นราธิวาส<br><br>
+                            ประเทศไทย
+                        </div>
+                    </div>
+                    <div class="zipcode-container">
+                        <span>รหัสไปรษณีย์</span>
+                        <span contenteditable="true" spellcheck="false" class="editable zipcode" id="sender-zip">96000</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-left">
+                <div class="logos">
+                    <img src="logo.png" alt="LINE SHOPPING x Thailand Post" class="combined-logo" style="height: 20px; object-fit: contain;">
+                </div>
+                <div class="qr-section">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=shop.line.me/@591exrec" alt="QR Code" class="qr-code">
+                    <div class="shop-link">
+                        <div class="shop-link-title">ติดตามสินค้าจากร้านโปรด:</div>
+                        <div contenteditable="true" spellcheck="false" class="editable shop-url">shop.line.me/@591exrec</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right Side: Receiver -->
+        <div class="label-half right-half">
+            
+            <div class="info-box">
+                <div class="box-header">
+                    <div class="box-title">ผู้รับ</div>
+                    <div class="box-phone">
+                        <span>เบอร์โทร</span> 
+                        <span contenteditable="true" spellcheck="false" class="editable" id="receiver-phone">0869573353</span>
+                    </div>
+                </div>
+                <div class="box-body">
+                    <div class="address-content">
+                        <div contenteditable="true" spellcheck="false" class="editable address-detail" id="receiver-address">
+                            <b>รัติยา หวาสกุล</b><br>
+                            247ม.9 ต.กำแพง อ.ละงู จ.สตูล<br><br>
+                            ประเทศไทย
+                        </div>
+                    </div>
+                    <div class="zipcode-container">
+                        <span>รหัสไปรษณีย์</span>
+                        <input type="text" class="editable-input zipcode zipcode-input" id="receiver-zip" value="91110" placeholder="พิมพ์ค้นหา..">
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-right">
+                <div class="payment-status">ชำระเงินแล้ว</div>
+                <div class="order-details">
+                    <div class="order-number">
+                        หมายเลขคำสั่งซื้อ: <span contenteditable="true" spellcheck="false" class="editable" id="order-number">2026080379820764</span>
+                    </div>
+                    <div class="shipping-method">
+                        จัดส่งโดย ไปรษณีย์ไทย - EMS
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        let currentSizeOffset = 0;
+        function changeFontSize(step) {
+            currentSizeOffset += step;
+            const container = document.getElementById('label-content');
+            // We use CSS variable to scale fonts proportionally
+            container.style.setProperty('--font-scale', 1 + (currentSizeOffset * 0.05));
+        }
+
+        // Increment order number after printing
+        window.addEventListener('afterprint', function() {
+            const orderNumEl = document.getElementById('order-number');
+            if (orderNumEl) {
+                const currentVal = orderNumEl.innerText.trim();
+                try {
+                    let bigNum = BigInt(currentVal);
+                    bigNum++;
+                    orderNumEl.innerText = bigNum.toString();
+                } catch(e) {
+                    console.log("Not a valid number to increment");
+                }
+            }
+        });
+
+    </script>
+</body>
+</html>
