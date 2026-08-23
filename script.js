@@ -30,4 +30,13 @@ $(document).ready(function () {
             addressBox.html(currentHtml);
         }
     });
+
+    // Prevent pasted formatting from overriding the template's styles
+    $('[contenteditable="true"]').on('paste', function(e) {
+        e.preventDefault();
+        // Get plain text from clipboard
+        let text = (e.originalEvent || e).clipboardData.getData('text/plain');
+        // Insert plain text at cursor position
+        document.execCommand('insertText', false, text);
+    });
 });
